@@ -1,5 +1,5 @@
 {
-  "modelo_final": "HistGradientBoosting",
+  "modelo_final": "HistGradientBoosting + PCA",
   "features": [
     "duracion_min",
     "explicit",
@@ -133,6 +133,11 @@
     "genero_world-music"
   ],
   "q80": 54.0,
+  "pca_generos": {
+    "componentes": 89,
+    "varianza_explicada_pct": 90.39712927370775,
+    "umbral_pct": 90
+  },
   "regresion": [
     {
       "Modelo": "Línea base (media)",
@@ -144,7 +149,8 @@
       "Precision top 10% (%)": 19.364881693648815,
       "MAE validación cruzada": NaN,
       "Tiempo búsqueda + entrenamiento (s)": NaN,
-      "Tamaño del modelo (MB)": NaN
+      "Tamaño del modelo (MB)": NaN,
+      "N° de variables": NaN
     },
     {
       "Modelo": "Ridge (lineal)",
@@ -155,8 +161,9 @@
       "Error <= 10 pts (%)": 63.07338022032738,
       "Precision top 10% (%)": 66.68742216687423,
       "MAE validación cruzada": 9.860393396724994,
-      "Tiempo búsqueda + entrenamiento (s)": 1.992365837097168,
-      "Tamaño del modelo (MB)": 0.006023
+      "Tiempo búsqueda + entrenamiento (s)": 2.61755108833313,
+      "Tamaño del modelo (MB)": 0.006023,
+      "N° de variables": 130.0
     },
     {
       "Modelo": "Random Forest",
@@ -167,8 +174,9 @@
       "Error <= 10 pts (%)": 69.27864567125164,
       "Precision top 10% (%)": 77.7708592777086,
       "MAE validación cruzada": 9.076747539708649,
-      "Tiempo búsqueda + entrenamiento (s)": 163.66898941993713,
-      "Tamaño del modelo (MB)": 501.157275
+      "Tiempo búsqueda + entrenamiento (s)": 196.21004796028137,
+      "Tamaño del modelo (MB)": 501.157275,
+      "N° de variables": 130.0
     },
     {
       "Modelo": "HistGradientBoosting",
@@ -179,8 +187,22 @@
       "Error <= 10 pts (%)": 69.54627497354828,
       "Precision top 10% (%)": 75.34246575342466,
       "MAE validación cruzada": 8.900524043280074,
-      "Tiempo búsqueda + entrenamiento (s)": 184.86318373680115,
-      "Tamaño del modelo (MB)": 5.043019
+      "Tiempo búsqueda + entrenamiento (s)": 184.06118631362915,
+      "Tamaño del modelo (MB)": 5.043019,
+      "N° de variables": 130.0
+    },
+    {
+      "Modelo": "HistGradientBoosting + PCA",
+      "MAE": 8.439313185663421,
+      "RMSE": 12.198770756616437,
+      "R2": 0.5394743241538031,
+      "Spearman": 0.7489327347320357,
+      "Error <= 10 pts (%)": 71.24540984626874,
+      "Precision top 10% (%)": 77.3972602739726,
+      "MAE validación cruzada": 8.60869115985303,
+      "Tiempo búsqueda + entrenamiento (s)": 33.46736431121826,
+      "Tamaño del modelo (MB)": 4.011588,
+      "N° de variables": 105.0
     }
   ],
   "clasificacion": [
@@ -194,13 +216,13 @@
       "F1": 0.5800290637326136
     },
     {
-      "Modelo": "HistGradientBoosting",
-      "ROC-AUC": 0.8953042496467987,
-      "PR-AUC": 0.7045770617947829,
-      "Accuracy": 0.7995269807680339,
-      "Precisión": 0.5088560885608856,
-      "Recall": 0.8314742236961109,
-      "F1": 0.6313379878676891
+      "Modelo": "HistGradientBoosting + PCA",
+      "ROC-AUC": 0.9009679783882201,
+      "PR-AUC": 0.7204682420683275,
+      "Accuracy": 0.811165743449306,
+      "Precisión": 0.5271332694151486,
+      "Recall": 0.8287609285498945,
+      "F1": 0.6443975621190811
     }
   ],
   "mejores_hiperparametros": {
@@ -228,28 +250,28 @@
       "KPI": "KPI 1 - Error de predicción",
       "Métrica": "MAE en prueba",
       "Meta": "<= 10 puntos",
-      "Resultado": "8.67 pts (línea base 15.03)",
+      "Resultado": "8.44 pts (línea base 15.03)",
       "Cumple": "Sí"
     },
     {
       "KPI": "KPI 2 - Varianza explicada",
       "Métrica": "R² en prueba",
       "Meta": ">= 0,40",
-      "Resultado": "0.522",
+      "Resultado": "0.539",
       "Cumple": "Sí"
     },
     {
       "KPI": "KPI 3 - Priorización de inversión",
       "Métrica": "Precisión top 10% del ranking",
       "Meta": ">= 2x azar (>= 40%)",
-      "Resultado": "75.3% (lift 3.6x)",
+      "Resultado": "77.4% (lift 3.7x)",
       "Cumple": "Sí"
     },
     {
       "KPI": "KPI 4 - Detección de éxitos (complementario)",
       "Métrica": "ROC-AUC clasificación top 20%",
       "Meta": ">= 0,80",
-      "Resultado": "0.895",
+      "Resultado": "0.901",
       "Cumple": "Sí"
     },
     {

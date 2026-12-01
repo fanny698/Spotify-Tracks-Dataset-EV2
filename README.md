@@ -1,6 +1,6 @@
 # Predicción de Popularidad y Segmentación de Canciones en Spotify
 
-Proyecto de Machine Learning (Caso C: Inteligencia musical) que **predice el porcentaje de popularidad (0-100) de una canción** a partir de sus atributos de audio y géneros, identifica candidatas al **top 20%** y **segmenta el catálogo** por perfil sonoro, para que una discográfica o plataforma priorice su inversión en promoción con datos.
+Proyecto de Machine Learning Spotify que **predice el porcentaje de popularidad (0-100) de una canción** a partir de sus atributos de audio y géneros, identifica candidatas al **top 20%** y **segmenta el catálogo** por perfil sonoro, para que una discográfica o plataforma priorice su inversión en promoción con datos.
 
 El proyecto sigue la metodología **CRISP-DM** y se desarrolló en dos etapas:
 
