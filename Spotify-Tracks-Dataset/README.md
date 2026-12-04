@@ -6,10 +6,10 @@ El proyecto sigue la metodología **CRISP-DM** y se desarrolló en dos etapas:
 
 | Etapa | Contenido | Notebook |
 |---|---|---|
-| EV1 (+ actualización EV2) | Análisis exploratorio, calidad de datos, consideraciones éticas e impacto de eliminar las canciones con popularidad 0 | `notebooks/01_analisis_spotify.ipynb` |
+| EV1 (+ actualización EV2) | Análisis exploratorio **sin las canciones de popularidad 0** (incluye el antes y después de eliminarlas), calidad de datos y consideraciones éticas | `notebooks/01_analisis_spotify.ipynb` |
 | EV2 | Preparación para modelar, PCA de géneros, regresión (4 modelos), clasificación top 20%, clustering y evaluación | `notebooks/02_modelamiento_spotify.ipynb` |
 
-El informe técnico completo está en [`docs/informe_tecnico.md`](docs/informe_tecnico.md).
+El informe técnico completo está en [`docs/informe_tecnico.md`](Spotify-Tracks-Dataset/docs/informe_tecnico.md).
 
 La entrega de la EV1 (análisis exploratorio) está en su propio repositorio: https://github.com/Starlitbloom/Spotify-Tracks-Dataset
 
@@ -39,7 +39,7 @@ Spotify-Tracks-Dataset/
 │   └── informe_tecnico.md                    # informe técnico completo (EV1 + EV2)
 │
 ├── notebooks/
-│   ├── 01_analisis_spotify.ipynb             # EDA (EV1) + impacto de eliminar los ceros
+│   ├── 01_analisis_spotify.ipynb             # EDA sin ceros (incluye el antes/después)
 │   └── 02_modelamiento_spotify.ipynb         # EV2: PCA, modelamiento y evaluación
 │
 ├── models/
@@ -60,6 +60,7 @@ Spotify-Tracks-Dataset/
 ```bash
 git clone https://github.com/fanny698/Spotify-Tracks-Dataset-EV2.git
 cd Spotify-Tracks-Dataset-EV2
+cd Spotify-Tracks-Dataset
 pip install -r requirements.txt
 jupyter notebook notebooks/02_modelamiento_spotify.ipynb
 ```

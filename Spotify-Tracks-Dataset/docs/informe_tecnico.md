@@ -1,6 +1,6 @@
 # Informe Técnico: Predicción de Popularidad y Segmentación de Canciones en Spotify
 
-**Asignatura:** Machine Learning (MLY1101)
+**Asignatura:** Machine Learning
 **Docente:** Victor Trigo
 **Institución:** Duoc UC
 **Integrantes:** María Calfileo, Stephanie Chamorro
@@ -69,16 +69,14 @@ El dataset no contiene datos personales de usuarios.
 - **Registro corrupto:** una fila sin artista, álbum ni título y con `duration_ms = 0` (índice 65900). Se eliminó.
 - **Columna residual:** `Unnamed: 0` (índice sin valor analítico). Se eliminó.
 - **Duplicados exactos:** al quitar el índice residual aparecieron 450 filas idénticas. Se eliminaron, y el dataset quedó en 113.549 filas.
-- **`tempo = 0`:** 157 filas en la EV1 (153 canciones en la base de modelamiento), principalmente de los géneros `sleep` y `ambient`. Un tempo de 0 BPM no es real, por lo que se imputa (ver 5.4).
+- **`tempo = 0`:** 157 filas en la EV1 (153 canciones en la base de modelamiento), principalmente de los géneros `sleep` y `ambient`. Un tempo de 0 BPM no es real, por lo que se imputa (ver 5.5).
 - **Outliers:** duración máxima de ~87 minutos (mix de DJ), `loudness` positivo en 90 casos y valores extremos en `speechiness`, `acousticness` e `instrumentalness`. Corresponden a características reales del dominio musical y se mantienen.
 
-### 5.2 Hallazgos del análisis exploratorio
+### 5.2 Variable objetivo y canciones repetidas (todas las filas)
 
-- **Ninguna variable de audio predice la popularidad por sí sola:** las correlaciones de Pearson y Spearman con `popularity` están todas por debajo de 0,10 en valor absoluto (EV1). Por eso se necesitan modelos no lineales y el género como predictor.
-- **Multicolinealidad:** `energy`-`loudness` (0,76) y `energy`-`acousticness` (-0,73).
-- **Fuerte efecto del género:** `pop-film` y `k-pop` lideran la popularidad media, mientras que géneros como `romance`, `iranian`, `latin` o `jazz` concentran canciones con popularidad 0.
 - **La misma canción aparece varias veces (hallazgo clave para modelar):** las 113.549 filas corresponden a **89.740 canciones únicas**. Hay 23.809 filas que repiten una canción en otro género, con los atributos de audio exactamente iguales (0 inconsistencias). El caso extremo aparece en 9 géneros.
-- **Pico de ceros en la popularidad:** el 10,5% de las canciones únicas tiene popularidad 0, un bloque que no sigue la forma del resto de la distribución.
+- **Pico de ceros en la popularidad:** el **13,95% de las filas** (10,5% de las canciones únicas) tiene popularidad 0, un bloque que no sigue la forma del resto de la distribución, que es bimodal (jorobas cerca de 20-25 y 40-45). Los ceros se concentran en géneros como `jazz`, `iranian`, `soul`, `country` y `latin`.
+- **Decisión:** como la regresión se entrena sin los ceros, el EDA debe describir esa misma población. Primero se analiza qué cambia al eliminarlos (5.3) y **todo el resto del EDA se realiza sin ceros** (5.4).
 
 ### 5.3 Impacto de eliminar las canciones con popularidad 0 (antes vs. después)
 
@@ -111,7 +109,18 @@ Como el modelo de regresión se entrena sin los ceros, en el notebook 01 se agre
 
 **Conclusión:** eliminar los ceros quita un pico artificial, en gran parte compuesto por duplicados de catálogo, sin distorsionar las distribuciones ni las correlaciones de audio. El costo es la pérdida de canciones en algunos géneros de nicho, que se declara como limitación ética.
 
-### 5.4 Preparación de los datos para el modelamiento (EV2)
+### 5.4 Hallazgos del EDA sin ceros
+
+Desde aquí, el notebook 01 analiza solo las filas con popularidad mayor que 0: **97.706 filas (80.393 canciones únicas)**. Se mantiene una fila por canción y género, como en la EV1, para poder analizar los géneros.
+
+- **Variable objetivo:** media de 38,7 (con ceros era 33,3), mediana de 39 y desviación estándar de 19,2. La distribución conserva su forma bimodal y es casi simétrica (asimetría 0,06), sin el pico en 0.
+- **Ninguna variable de audio predice la popularidad por sí sola:** todas las correlaciones de Pearson y Spearman con `popularity` están por debajo de 0,20 en valor absoluto. La más asociada es `instrumentalness` (-0,18), que casi duplica su valor con ceros (-0,09): las canciones instrumentales tienden a ser menos populares. Le siguen `speechiness` (-0,09), `loudness` (0,07) y `danceability` (0,06). Por eso se necesitan modelos no lineales y el género como predictor.
+- **Fuerte efecto del género:** `pop-film` (59,4), `k-pop` (59,2) y `pop` (58,4) lideran la popularidad media. Al quitar los ceros suben géneros masivos como `electro`, `house`, `edm` y `hip-hop`, porque muchos ceros eran copias en recopilatorios. En el otro extremo, `iranian` (6,5) y `romance` (9,2) quedan muy abajo **incluso sin ceros**.
+- **Multicolinealidad:** `energy`-`loudness` (0,76), `energy`-`acousticness` (-0,72) y `loudness`-`acousticness` (-0,58).
+- **El balance por género se rompe:** el dataset original tenía 1.000 canciones por género; sin ceros, cada género conserva entre 318 (`jazz`) y 999 (`sertanejo`) filas.
+- **Distribuciones y outliers:** iguales en forma a las del dataset completo. `speechiness`, `acousticness` e `instrumentalness` están muy sesgadas hacia 0, y hay 153 canciones con `tempo = 0` (138 del género `sleep`), que se imputan en la preparación.
+
+### 5.5 Preparación de los datos para el modelamiento (EV2)
 
 | Paso | Decisión | Justificación |
 |---|---|---|
@@ -132,8 +141,8 @@ Como el modelo de regresión se entrena sin los ceros, en el notebook 01 se agre
 | Fase | Qué se hizo | Dónde |
 |---|---|---|
 | 1. Comprensión del negocio | Problema de inversión en promoción, objetivos y 5 KPIs con metas | Secciones 1-3 · Notebook 02, sección 1 |
-| 2. Comprensión de los datos | Calidad, EDA, correlaciones, sesgos (EV1); canciones repetidas e impacto de eliminar los ceros (EV2) | Sección 5 · Notebook 01 (incluye antes/después de los ceros) y notebook 02 |
-| 3. Preparación de los datos | Limpieza, *multi-hot*, eliminación de ceros, ingeniería de variables, división agrupada, imputación y PCA | Secciones 5.4 y 7 · Notebook 02, sección 4 |
+| 2. Comprensión de los datos | Calidad, canciones repetidas, impacto de eliminar los ceros y EDA completo sin ceros (estadísticas, géneros, distribuciones, outliers, correlaciones) | Sección 5 · Notebook 01 y notebook 02 |
+| 3. Preparación de los datos | Limpieza, *multi-hot*, eliminación de ceros, ingeniería de variables, división agrupada, imputación y PCA | Secciones 5.5 y 7 · Notebook 02, sección 4 |
 | 4. Modelamiento | Regresión (Ridge, Random Forest, Gradient Boosting, Gradient Boosting + PCA), clasificación top 20%, clustering jerárquico de géneros y K-Means de canciones | Secciones 8 y 10 · Notebook 02, secciones 5, 7 y 8 |
 | 5. Evaluación | Métricas técnicas y de negocio, error por rango, importancia de variables, sesgo por segmento y cumplimiento de KPIs | Secciones 9 y 10.4 · Notebook 02, secciones 6, 9 y 10 |
 | 6. Despliegue (propuesta) | Modelos exportados en `models/`, datos procesados y recomendaciones de uso responsable | Secciones 11-13 · Notebook 02, sección 13 |
@@ -336,7 +345,7 @@ Spotify-Tracks-Dataset/
 ├── data/raw/dataset.csv                     # datos originales
 ├── data/processed/canciones_procesadas.csv  # generado por el notebook 02
 ├── docs/informe_tecnico.md                  # este informe
-├── notebooks/01_analisis_spotify.ipynb      # EDA (EV1 + impacto de eliminar los ceros)
+├── notebooks/01_analisis_spotify.ipynb      # EDA sin ceros (incluye el antes/después de eliminarlos)
 ├── notebooks/02_modelamiento_spotify.ipynb  # EV2: PCA, modelamiento y evaluación
 ├── models/                                  # modelos .joblib y metricas.json
 ├── images/                                  # figuras de este informe
